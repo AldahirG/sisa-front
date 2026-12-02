@@ -213,6 +213,7 @@ const confirmarEnvio = () => {
 };
 
 const enviarEntrega = async () => {
+    if (submitting.value) return;
     submitting.value = true;
     try {
         await api.post(`/entregables/entregar/${selectedEntregable.value.id_entregable}`, { archivo_url: archivoUrl.value });
@@ -735,6 +736,7 @@ const progreso = computed(() => {
                     label="Enviar entrega"
                     icon="pi pi-check"
                     :loading="submitting"
+                    :disabled="submitting"
                     @click="confirmarEnvio"
                 />
             </template>
