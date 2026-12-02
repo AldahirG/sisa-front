@@ -31,6 +31,7 @@ const loading = ref(false);
 
 const dialogVisible = ref(false);
 const isEdit = ref(false);
+const savingEntregable = ref(false);
 
 const entregableForm = ref({
     id_entregable: null,
@@ -301,6 +302,7 @@ const assignGrupo = async (entregable, idGrupo) => {
 // =======================
 const openNew = () => {
     isEdit.value = false;
+    savingEntregable.value = false;
     entregableForm.value = {
         id_entregable: null,
         id_periodo: periodoSeleccionado.value?.id_periodo ?? null,
@@ -316,6 +318,7 @@ const openNew = () => {
 
 const editEntregable = (row) => {
     isEdit.value = true;
+    savingEntregable.value = false;
     entregableForm.value = {
         ...row,
         id_periodo: periodoSeleccionado.value?.id_periodo ?? row.id_periodo,
@@ -354,6 +357,8 @@ const saveEntregable = async () => {
         return;
     }
 
+    if (savingEntregable.value) return;
+    savingEntregable.value = true;
     try {
         const base = {
             id_periodo:   entregableForm.value.id_periodo,
@@ -379,6 +384,8 @@ const saveEntregable = async () => {
         const raw = e.response?.data?.message;
         const msg = Array.isArray(raw) ? raw[0] : (raw || 'No se pudo guardar el entregable');
         toast.add({ severity: 'error', summary: 'Error', detail: msg, life: 5000 });
+    } finally {
+        savingEntregable.value = false;
     }
 };
 
@@ -782,7 +789,7 @@ onMounted(loadPeriodos);
             <template #footer>
                 <div class="dialog-footer">
                     <Button label="Cancelar" icon="pi pi-times" text @click="dialogVisible = false" />
-                    <Button label="Guardar" icon="pi pi-check" severity="success" @click="saveEntregable" />
+                    <Button label="Guardar" icon="pi pi-check" severity="success" :loading="savingEntregable" :disabled="savingEntregable" @click="saveEntregable" />
                 </div>
             </template>
         </Dialog>
