@@ -25,16 +25,13 @@ onMounted(async () => {
     }
 });
 
-// Sólo muestra periodos que tienen al menos una encuesta
+// Muestra todos los periodos, activos primero
 const periodosConEncuesta = computed(() => {
-    const idsConEnc = new Set(encuestas.value.map(e => e.periodo?.id_periodo).filter(Boolean));
-    return periodos.value
-        .filter(p => idsConEnc.has(p.id_periodo))
-        .sort((a, b) => {
-            if (a.estado === 'activo' && b.estado !== 'activo') return -1;
-            if (b.estado === 'activo' && a.estado !== 'activo') return 1;
-            return (b.id_periodo - a.id_periodo);
-        });
+    return [...periodos.value].sort((a, b) => {
+        if (a.estado === 'activo' && b.estado !== 'activo') return -1;
+        if (b.estado === 'activo' && a.estado !== 'activo') return 1;
+        return (b.id_periodo - a.id_periodo);
+    });
 });
 
 const encuestasDePeriodo = (periodoId) =>
@@ -83,8 +80,8 @@ const formatRange = (p) => {
         <!-- ── Empty global ── -->
         <div v-else-if="periodosConEncuesta.length === 0" class="ep-empty">
             <div class="ep-empty-icon"><i class="pi pi-clipboard"></i></div>
-            <p class="ep-empty-title">Sin encuestas registradas</p>
-            <p class="ep-empty-desc">Selecciona un periodo desde el menú de periodos y crea la primera encuesta.</p>
+            <p class="ep-empty-title">Sin periodos registrados</p>
+            <p class="ep-empty-desc">Crea un periodo académico primero para poder gestionar encuestas.</p>
         </div>
 
         <!-- ── Grid de tarjetas ── -->
@@ -139,7 +136,7 @@ const formatRange = (p) => {
                         {{ encuestasDePeriodo(p.id_periodo).length === 1 ? 'encuesta' : 'encuestas' }}
                     </span>
                     <span class="ep-ver-link">
-                        Ver encuestas
+                        {{ encuestasDePeriodo(p.id_periodo).length === 0 ? 'Crear encuesta' : 'Ver encuestas' }}
                         <i class="pi pi-chevron-right"></i>
                     </span>
                 </div>
